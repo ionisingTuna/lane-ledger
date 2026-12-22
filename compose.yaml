@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      # Local demo only: no host port, separate internal network.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ledger -d ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes: ["ledger-data:/var/lib/postgresql/data"]
+    networks: ["storage"]
+  api:
+    build: .
+    environment:
+      DATABASE_URL: "postgres://ledger@db:5432/ledger?sslmode=disable"
+      LISTEN_ADDR: "0.0.0.0:8080"
+    ports: ["127.0.0.1:8080:8080"]
+    networks: ["default", "storage"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+networks:
+  storage:
+    internal: true
+volumes:
+  ledger-data:
