@@ -4,6 +4,12 @@ A Go and PostgreSQL booking API inspired by [Axe Lane Command Center](https://gi
 Two staff members can try for the same lane at the same time. PostgreSQL stores
 one booking and the other request gets `409 Conflict`.
 
+## What this proves
+
+![Lane Ledger demo output](docs/screenshot.png)
+
+Backend correctness under concurrency: PostgreSQL exclusion constraints stop double bookings without a check-then-insert race.
+
 ## Run the demo
 
 With Docker and Docker Compose v2:
