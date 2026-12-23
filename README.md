@@ -75,3 +75,23 @@ Adjust the example connection string to match your own Postgres setup. Without
 independent connection pools and asserts one committed row for two competing
 staff requests. It also checks adjacent bookings, extension conflicts, release,
 rebooking and the demo over HTTP.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Demo client: two concurrent booking requests"] --> B["main.go: HTTP booking handler"]
+    B --> C["PostgreSQL: check lane and reserved time range"]
+    C -->|"First booking wins"| D["201 Created"]
+    C -->|"Overlapping booking"| E["409 Conflict"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Docker and Docker Compose v2"] --> B["docker compose up --build --wait"]
+    B --> C["PostgreSQL and local Go API"]
+    C --> D["docker compose exec api /usr/local/bin/lane-ledger demo"]
+    C --> E["docker compose down to stop"]
+```
