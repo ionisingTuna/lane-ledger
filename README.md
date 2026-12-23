@@ -1,5 +1,7 @@
 # Lane Ledger
 
+> Promo video: [Watch the 8 second promo](promo/promo.mp4)
+
 A Go and PostgreSQL booking API inspired by [Axe Lane Command Center](https://github.com/ionisingTuna/axe-lane-command-center).
 Two staff members can try for the same lane at the same time. PostgreSQL stores
 one booking and the other request gets `409 Conflict`.
