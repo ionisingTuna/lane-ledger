@@ -4,6 +4,14 @@ A Go and PostgreSQL booking API inspired by [Axe Lane Command Center](https://gi
 Two staff members can try for the same lane at the same time. PostgreSQL stores
 one booking and the other request gets `409 Conflict`.
 
+## Video walkthrough
+
+See the real booking race in this 2:21 walkthrough: run the demo locally, follow two concurrent requests, and see how PostgreSQL prevents an overlap.
+
+https://github.com/user-attachments/assets/f8113a5b-7246-4283-a0a9-1799d1552861
+
+[Open the video directly](https://github.com/user-attachments/assets/f8113a5b-7246-4283-a0a9-1799d1552861) if the inline player does not load.
+
 ## What this proves
 
 ![Lane Ledger demo output](docs/screenshot.png)
