@@ -56,6 +56,12 @@ RFC 3339 timestamps with a timezone, a future start, and a window no longer than
 24 hours. The API returns UTC timestamps. `staff_label` is a demo label, not a
 login. This service has no authentication; run it locally only.
 
+## Optional staging error monitoring
+
+The local demo sends no telemetry by default. For an isolated staging test, run the API with `LANE_SENTRY_ENABLED=true`, `LANE_SENTRY_DSN` set to that Sentry project's DSN, and `LANE_SENTRY_ENVIRONMENT=staging`. This does not change the requirement to run the unauthenticated service locally.
+
+Sentry receives only generic labels for HTTP 500 responses and unexpected handler panics. It does not receive request paths, bodies, staff labels, database details, panic values, logs, or stack traces.
+
 ## Why the database makes the decision
 
 A `btree_gist` exclusion constraint compares `lane_id` for equality and a
