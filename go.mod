@@ -11,3 +11,7 @@ require (
 	golang.org/x/sync v0.17.0 // indirect
 	golang.org/x/text v0.29.0 // indirect
 )
+
+require github.com/getsentry/sentry-go v0.45.1
+
+require golang.org/x/sys v0.18.0 // indirect

@@ -311,7 +311,9 @@ func run() error {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	srv := &http.Server{Addr: addr, Handler: server{db}.routes(), ReadHeaderTimeout: 3 * time.Second,
+	handler, flushMonitoring := monitorLaneServer(server{db}.routes())
+	defer flushMonitoring()
+	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 3 * time.Second,
 		ReadTimeout: 6 * time.Second, WriteTimeout: 12 * time.Second, IdleTimeout: 30 * time.Second}
 	go func() {
 		<-ctx.Done()
