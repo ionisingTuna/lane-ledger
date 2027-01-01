@@ -47,7 +47,10 @@ jobs:
             pending=$(printf '%s' "$runs" | jq '[.[] | select(.status != "completed")] | length')
             if [ "$pending" -eq 0 ]; then
               echo "All build checks are green. Merging."
-              gh pr merge "$PR_NUMBER" --squash --delete-branch
+              if gh pr merge "$PR_NUMBER" --squash --delete-branch; then exit 0; fi
+              if gh pr merge "$PR_NUMBER" --merge --delete-branch; then exit 0; fi
+              if gh pr merge "$PR_NUMBER" --rebase --delete-branch; then exit 0; fi
+              echo "Could not merge this PR automatically. Leaving it for a human."
               exit 0
             fi
             echo "Waiting on $pending check(s) (attempt $attempt)."
