@@ -1,0 +1,56 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  dependabot-auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Read the update type
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge patch and minor bumps once the build is green
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for attempt in $(seq 1 60); do
+            runs=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.name != "dependabot-auto-merge") | {name: .name, status: .status, conclusion: .conclusion}]')
+            total=$(printf '%s' "$runs" | jq 'length')
+            if [ "$total" -eq 0 ]; then
+              if [ "$attempt" -gt 6 ]; then
+                echo "No build checks on this PR, so there is nothing to gate on. Leaving it open."
+                exit 0
+              fi
+              echo "No build checks reported yet (attempt $attempt)."
+              sleep 20
+              continue
+            fi
+            if printf '%s' "$runs" | jq -e 'any(.[]; .conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "action_required")' > /dev/null; then
+              echo "A build check failed. Leaving this PR for a human."
+              exit 0
+            fi
+            pending=$(printf '%s' "$runs" | jq '[.[] | select(.status != "completed")] | length')
+            if [ "$pending" -eq 0 ]; then
+              echo "All build checks are green. Merging."
+              gh pr merge "$PR_NUMBER" --squash --delete-branch
+              exit 0
+            fi
+            echo "Waiting on $pending check(s) (attempt $attempt)."
+            sleep 20
+          done
+          echo "Checks did not finish in time. Leaving the PR open."
